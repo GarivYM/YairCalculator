@@ -1,12 +1,39 @@
-def infixToPostfix(expression : str,operators : dict[str,int]):
-    st = []
-    res = []
+from operations import calc_term
+UNARY = 0
+BINARY = 1
+PLACEMENT = 1
+PRIORITY = 0
+def clear_unary_binary_confusion(expression : str,operators : tuple[dict[str,tuple[int,str]],dict[str,int]]):
+    new_expression = ""
+    for i in range(len(expression)):
+        if expression[i] in operators[UNARY] and expression[i] in operators[BINARY]:
+            if i == 0 or expression[i-1] == '(' or (len(new_expression) >= 2 and new_expression[-2] == 'u'):
+                new_expression += f"u{expression[i]}"
+            elif expression[i-1] in operators[BINARY] or \
+                    (expression[i-1] in operators[UNARY] and operators[UNARY][expression[i-1]][PLACEMENT] == "left"):
+                new_expression += f"s{expression[i]}"
+            else:
+                new_expression += expression[i]
+        else:
+            new_expression += expression[i]
+    return new_expression
+
+
+
+
+def get_priority(operators : tuple[dict[str,tuple[int,str]],dict[str,int]], operator : str):
+    if operator in operators[BINARY]:
+        return operators[BINARY][operator]
+    elif operator in operators[UNARY]:
+        return operators[UNARY][operator][PRIORITY]
+    else:
+        return -1
+def differentiate_numbers_by_comma(expression : str):
     was_number = False
     temp = []
     for character in expression:
         if was_number == False and character.isdigit():
             was_number = True
-            temp.append(',')
             temp.append(character)
         elif was_number == True and character.isdigit():
             temp.append(character)
@@ -16,16 +43,41 @@ def infixToPostfix(expression : str,operators : dict[str,int]):
             temp.append(character)
         elif was_number == False and not character.isdigit():
             temp.append(character)
-    #add the final devisor
+    # add the final devisor
     if was_number == True:
         temp.append(',')
 
-    expression = "".join(temp)
+    return "".join(temp)
+
+def infix_to_postfix(expression : str,operators : tuple[dict[str,tuple[int,str]],dict[str,int]]):
+    st = []
+    res = []
+    is_unary = ''
+    expression = differentiate_numbers_by_comma(expression)
+    expression = clear_unary_binary_confusion(expression,operators)
     for character in expression:
+
+        if character == 'u' or character == 's':
+            is_unary = character
+            continue
+
+            # 2. next character is the operator after 'u' or 's'
+        if is_unary:
+            op = f"{is_unary}{character}"  # Recombine into "u-"/"s-"
+            is_unary = ''
+            if operators[UNARY][character][PLACEMENT] == "left":
+                while st and st[-1] != "(" and get_priority(operators, st[-1]) > get_priority(operators, op):
+                    res.append(st.pop())
+                st.append(op)
+            elif operators[UNARY][character][PLACEMENT] == "right":
+                while st and st[-1] != "(" and get_priority(operators, st[-1]) >= get_priority(operators, op):
+                    res.append(st.pop())
+                st.append(op)
+            continue
+
         # If operand, add to result
         if character.isdigit():
             res.append(character)
-
         #devisor between numbers
         elif character == ',':
             res.append(character)
@@ -40,23 +92,56 @@ def infixToPostfix(expression : str,operators : dict[str,int]):
                 res.append(st.pop())
             st.pop()
 
-        # If operator
+        # If operator that could only have one interpretation
         else:
-            while st and st[-1] != '(' and \
-                (operators[st[-1]] > operators[character] or (operators[st[-1]] == operators[character])):
-                res.append(st.pop())
-            st.append(character)
+            #BINARY
+            if character in operators[BINARY]:
+                while st and st[-1] != '(' and \
+                        (get_priority(operators, st[-1]) >= operators[BINARY][character]): #switch >= into = only if operator is ^ for accurate power towers
+                    res.append(st.pop())
+                st.append(character)
+            #UNARY
+            else:
+                if operators[UNARY][character][PLACEMENT] == "left":
+                    while st and st[-1] != '(' and (get_priority(operators,st[-1]) > get_priority(operators,character)):
+                        res.append(st.pop())
+                    st.append(character)
 
+                else:
+                    while st and st[-1] != '(' and (get_priority(operators,st[-1]) >= get_priority(operators,character)):
+                        res.append(st.pop())
+                    st.append(character)
     # Pop remaining operators
     while st:
         res.append(st.pop())
 
     return ''.join(res)
+def calc_postfix(prefix_expression : str):
+    number = 0
+    unary_tag = ''
+    stack = []
+    for character in prefix_expression:
+        if character.isdigit():
+            number = number * 10 + int(character)
+        elif character == ',':
+            stack.append(number)
+            number = 0
+        elif character == 'u' or character == 's':
+            unary_tag = character
+            continue
+        else:
+            calc_term(stack, f"{unary_tag}{character}")
+            unary_tag = ''
 
+
+    return stack[0]
 if __name__ == '__main__':
-    operators = {'+' : 1 , '-' : 1 , '*' : 2 , '/' : 2}
-    print(infixToPostfix("(123+56)*4+53",operators))
-    #while True:
-    #    print(calculate(input()))
+    binary_operators = {'+' : 1 , '-' : 1 , '*' : 2 , '/' : 2, '^' : 4, '%' : 4, '$' : 5, '&' : 5, '@' : 5}
+    unary_operators = { '-' : (3,"left"), 'u-' : (3,"left"), '!' : (6,"right"), '~' : (6,"left") , 's-' : (7,"left")}
+    print(infix_to_postfix("-5^-3/~-5",(unary_operators,binary_operators)))
+    print(calc_postfix(infix_to_postfix("-5^-3/~-5",(unary_operators,binary_operators))))
+    while True:
+        expression = input("Enter expression: ")
+        print(calc_postfix(infix_to_postfix(expression,(unary_operators,binary_operators))))
 
 
