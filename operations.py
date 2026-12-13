@@ -75,10 +75,16 @@ def calc_term(stack : list[int | float], operator : str):
 
     elif operator == '#':
         answer = 0
+        operand_sign = 1
         operand = stack.pop()
+        if operand < 0:
+            operand *= -1
+            operand_sign = -1
+        operand = int(str(operand).replace('.',''))
         while operand != 0:
             answer += operand % 10
             operand //= 10
+        answer *= operand_sign
         stack.append(answer)
         return answer
 
