@@ -73,6 +73,15 @@ def calc_term(stack : list[int | float], operator : str):
         stack.append(answer)
         return answer
 
+    elif operator == '#':
+        answer = 0
+        operand = stack.pop()
+        while operand != 0:
+            answer += operand % 10
+            operand //= 10
+        stack.append(answer)
+        return answer
+
     elif operator == 'u-' or operator == 's-' or operator == '~':
         operand = stack.pop()
         answer = operand * -1

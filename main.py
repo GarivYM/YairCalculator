@@ -137,11 +137,13 @@ def calc_postfix(prefix_expression : str):
     return stack[0]
 if __name__ == '__main__':
     binary_operators = {'+' : 1 , '-' : 1 , '*' : 2 , '/' : 2, '^' : 4, '%' : 4, '$' : 5, '&' : 5, '@' : 5}
-    unary_operators = { '-' : (3,"left"), 'u-' : (3,"left"), '!' : (6,"right"), '~' : (6,"left") , 's-' : (7,"left")}
-    print(infix_to_postfix("-5^-3/~-5",(unary_operators,binary_operators)))
-    print(calc_postfix(infix_to_postfix("-5^-3/~-5",(unary_operators,binary_operators))))
+    unary_operators = { '-' : (3,"left"), 'u-' : (3,"left"), '!' : (6,"right"), '~' : (6,"left"), '#' : (6,"right") , 's-' : (7,"left")}
     while True:
         expression = input("Enter expression: ")
-        print(calc_postfix(infix_to_postfix(expression,(unary_operators,binary_operators))))
+        if expression == '':
+            break
+        else:
+            print(infix_to_postfix(expression,(unary_operators,binary_operators)))
+            print(calc_postfix(infix_to_postfix(expression,(unary_operators,binary_operators))))
 
 
