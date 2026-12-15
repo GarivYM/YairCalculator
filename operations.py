@@ -5,63 +5,63 @@ def calc_term(stack : list[int | float], operator : str):
         left_operand = stack.pop()
         answer = left_operand + right_operand
         stack.append(answer)
-        return answer
+        return round(answer, 10)
 
     elif operator == '-':
         right_operand = stack.pop()
         left_operand = stack.pop()
         answer = left_operand - right_operand
         stack.append(answer)
-        return answer
+        return round(answer, 10)
 
     elif operator == '*':
         right_operand = stack.pop()
         left_operand = stack.pop()
         answer = left_operand * right_operand
         stack.append(answer)
-        return answer
+        return round(answer, 10)
 
     elif operator == '/':
         right_operand = stack.pop()
         left_operand = stack.pop()
         answer = left_operand / right_operand
         stack.append(answer)
-        return answer
+        return round(answer, 10)
 
     elif operator == '^':
         right_operand = stack.pop()
         left_operand = stack.pop()
         answer = left_operand ** right_operand
         stack.append(answer)
-        return answer
+        return round(answer, 10)
 
     elif operator == '%':
         right_operand = stack.pop()
         left_operand = stack.pop()
         answer = left_operand % right_operand
         stack.append(answer)
-        return answer
+        return round(answer, 10)
 
     elif operator == '$':
         right_operand = stack.pop()
         left_operand = stack.pop()
         answer = max(left_operand, right_operand)
         stack.append(answer)
-        return answer
+        return round(answer, 10)
 
     elif operator == '&':
         right_operand = stack.pop()
         left_operand = stack.pop()
         answer = min(left_operand, right_operand)
         stack.append(answer)
-        return answer
+        return round(answer, 10)
 
     elif operator == '@':
         right_operand = stack.pop()
         left_operand = stack.pop()
         answer = (left_operand + right_operand) / 2
         stack.append(answer)
-        return answer
+        return round(answer, 10)
 
     #UNARY
     elif operator == '!':
@@ -71,7 +71,7 @@ def calc_term(stack : list[int | float], operator : str):
             answer *= operand
             operand -= 1
         stack.append(answer)
-        return answer
+        return round(answer, 10)
 
     elif operator == '#':
         answer = 0
@@ -86,12 +86,12 @@ def calc_term(stack : list[int | float], operator : str):
             operand //= 10
         answer *= operand_sign
         stack.append(answer)
-        return answer
+        return round(answer, 10)
 
     elif operator == 'u-' or operator == 's-' or operator == '~':
         operand = stack.pop()
         answer = operand * -1
         stack.append(answer)
-        return answer
+        return round(answer, 10)
     else:
         return "unknown operator"
