@@ -3,63 +3,63 @@ def calc_term(stack : list[int | float], operator : str):
     if operator == '+':
         right_operand = stack.pop()
         left_operand = stack.pop()
-        answer = left_operand + right_operand
+        answer = round(left_operand + right_operand,10)
         stack.append(answer)
         return answer
 
     elif operator == '-':
         right_operand = stack.pop()
         left_operand = stack.pop()
-        answer = left_operand - right_operand
+        answer = round(left_operand - right_operand,10)
         stack.append(answer)
         return answer
 
     elif operator == '*':
         right_operand = stack.pop()
         left_operand = stack.pop()
-        answer = left_operand * right_operand
+        answer = round(left_operand * right_operand,10)
         stack.append(answer)
         return answer
 
     elif operator == '/':
         right_operand = stack.pop()
         left_operand = stack.pop()
-        answer = left_operand / right_operand
+        answer = round(left_operand / right_operand,10)
         stack.append(answer)
         return answer
 
     elif operator == '^':
         right_operand = stack.pop()
         left_operand = stack.pop()
-        answer = left_operand ** right_operand
+        answer = round(left_operand ** right_operand,10)
         stack.append(answer)
         return answer
 
     elif operator == '%':
         right_operand = stack.pop()
         left_operand = stack.pop()
-        answer = left_operand % right_operand
+        answer = round(left_operand % right_operand,10)
         stack.append(answer)
         return answer
 
     elif operator == '$':
         right_operand = stack.pop()
         left_operand = stack.pop()
-        answer = max(left_operand, right_operand)
+        answer = round(max(left_operand, right_operand),10)
         stack.append(answer)
         return answer
 
     elif operator == '&':
         right_operand = stack.pop()
         left_operand = stack.pop()
-        answer = min(left_operand, right_operand)
+        answer = round(min(left_operand, right_operand),10)
         stack.append(answer)
         return answer
 
     elif operator == '@':
         right_operand = stack.pop()
         left_operand = stack.pop()
-        answer = (left_operand + right_operand) / 2
+        answer = round((left_operand + right_operand) / 2,10)
         stack.append(answer)
         return answer
 
@@ -70,6 +70,7 @@ def calc_term(stack : list[int | float], operator : str):
         while operand != 1:
             answer *= operand
             operand -= 1
+        answer = round(answer,10)
         stack.append(answer)
         return answer
 
@@ -84,13 +85,13 @@ def calc_term(stack : list[int | float], operator : str):
         while operand != 0:
             answer += operand % 10
             operand //= 10
-        answer *= operand_sign
+        answer = round(answer * operand_sign,10)
         stack.append(answer)
         return answer
 
     elif operator == 'u-' or operator == 's-' or operator == '~':
         operand = stack.pop()
-        answer = operand * -1
+        answer = round(operand * -1,10)
         stack.append(answer)
         return answer
     else:
