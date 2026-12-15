@@ -32,16 +32,16 @@ def differentiate_numbers_by_comma(expression : str):
     was_number = False
     temp = []
     for character in expression:
-        if was_number == False and character.isdigit():
+        if was_number == False and (character.isdigit() or character == "."):
             was_number = True
             temp.append(character)
-        elif was_number == True and character.isdigit():
+        elif was_number == True and (character.isdigit() or character == "."):
             temp.append(character)
-        elif was_number == True and not character.isdigit():
+        elif was_number == True and not (character.isdigit() or character == "."):
             was_number = False
             temp.append(',')
             temp.append(character)
-        elif was_number == False and not character.isdigit():
+        elif was_number == False and not (character.isdigit() or character == "."):
             temp.append(character)
     # add the final devisor
     if was_number == True:
@@ -76,7 +76,7 @@ def infix_to_postfix(expression : str,operators : tuple[dict[str,tuple[int,str]]
             continue
 
         # If operand, add to result
-        if character.isdigit():
+        if character.isdigit() or character == ".":
             res.append(character)
         #devisor between numbers
         elif character == ',':
@@ -120,14 +120,25 @@ def calc_postfix(prefix_expression : str):
     number = 0
     unary_tag = ''
     stack = []
+    decimal_flag = False
     for character in prefix_expression:
-        if character.isdigit():
+        if character.isdigit() and decimal_flag == False:
             number = number * 10 + int(character)
+        elif character == ".":
+            decimal_flag = True
+        elif character.isdigit() and decimal_flag == True:
+            number = str(number)
+            if "." not in number:
+                number+= "."
+            number = number + character
+            number = float(number)
         elif character == ',':
             stack.append(number)
             number = 0
+            decimal_flag = False
         elif character == 'u' or character == 's':
             unary_tag = character
+            decimal_flag = False
             continue
         else:
             calc_term(stack, f"{unary_tag}{character}")
