@@ -11,6 +11,8 @@ def catch_tilda(expression : str):
             raise exceptions.TildaError("לא ניתן שאחרי טילדה תגיע אחת נוספת.")
         if character == "~" and not was_tilda:
             was_tilda = True
+        if was_tilda and character not in ('(1234567890'):
+            raise exceptions.TildaError("סדר אופרטורים שאינו יוצר ביטוי חוקי.")
         if character.isdigit():
             was_tilda = False
 
@@ -20,7 +22,7 @@ def catch_unfamiliar_character(expression : str,operators : tuple[dict[str,tuple
             raise exceptions.UnFamiliarError(f" סימן לא חוקי{character}")
 
 
-def catch_invalid_unary(expression : str,operators : tuple[dict[str,tuple[int,str]],dict[str,int]], clear_unary_binary_confusion : object):
+def catch_invalid_unary(expression : str,operators : tuple[dict[str,tuple[int,str]],dict[str,int]], clear_unary_binary_confusion):
     for i in range(len(expression)):
         if expression[i] not in operators[UNARY] and expression[i] in operators[BINARY]:
             if i == 0 or expression[i-1] == '(':
@@ -33,9 +35,11 @@ def catch_invalid_unary(expression : str,operators : tuple[dict[str,tuple[int,st
 
     expression = clear_unary_binary_confusion(expression,operators)
     for i in range(len(expression)):
-        if expression[i] in operators[UNARY] and expression[i] in operators[BINARY]:
-            if i != len(expression) - 1:
-                if expression[i] == 'u' and expression[i+2] not in ('(','u','0123456789'):
+        if expression[i] in operators[BINARY] and expression[i - 1] in operators[UNARY]:
+
+        if expression[i] == 'u':
+            if i < len(expression) - 2:
+                if expression[i+2] not in ('(','u','0123456789'):
                     raise exceptions.NotValidUnaryError(f"אחרי מינוס אונרי מותר רק מספר, סוגריים או מינוס אונרי נוסף.")
 
 
@@ -56,7 +60,7 @@ def catch_parentheses(expression: str):
         raise exceptions.LonelyParenthesesError("חסרים סוגריים סוגרים.")
 
 
-def catch_errors(expression : str,operators : tuple[dict[str,tuple[int,str]],dict[str,int]], clear_unary_binary_confusion : object):
+def catch_errors(expression : str,operators : tuple[dict[str,tuple[int,str]],dict[str,int]], clear_unary_binary_confusion):
     catch_parentheses(expression)
     catch_unfamiliar_character(expression,operators)
     catch_tilda(expression)
