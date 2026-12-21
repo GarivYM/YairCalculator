@@ -28,3 +28,9 @@ class SpaceError(ExpressionSyntaxError):
     pass
 class CountDigitNegativeError(CalculationError):
     pass
+class DecimalFactorialError(CalculationError):
+    pass
+class DecimalPointError(ExpressionSyntaxError):
+    pass
+class ToBigError(CalculationError):
+    pass

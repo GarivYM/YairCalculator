@@ -34,11 +34,16 @@ def calc_term(stack : list[int | float], operator : str):
     elif operator == '^':
         right_operand = stack.pop()
         left_operand = stack.pop()
+        approximated_digit_count = (len(str(abs(int(left_operand)))) - 1) * right_operand + 1
+        if abs(left_operand) > 1 and right_operand > 0:
+            if approximated_digit_count > 3800:
+                raise exceptions.ToBigError("המספר גדול מידי")
+
         if left_operand == 0 and right_operand == 0:
             raise exceptions.UndefinedExpressionError("0^0 אינו מוגדר")
-        if left_operand == 0 and right_operand > 0:
+        if left_operand == 0 and right_operand < 0:
             raise ZeroDivisionError("לעלות אפס במספר שלילי זה כמו חלוקה ב-0")
-        if left_operand > 0 and right_operand % 1 != 0:
+        if left_operand < 0 and right_operand % 1 != 0:
             raise exceptions.UndefinedExpressionError("מספר שלילי לא ניתן לעלות בחזקה לא שלמה")
         answer = round(left_operand ** right_operand,10)
         stack.append(answer)
@@ -79,8 +84,12 @@ def calc_term(stack : list[int | float], operator : str):
 
         answer = 1
         operand = stack.pop()
+        if operand > 1000:
+            raise exceptions.ToBigError("התוצאה גדולה מדי לחישוב.")
         if operand < 0:
             raise exceptions.NegativeFactorialError("עצרת על מספר שלילי")
+        elif operand % 1 != 0:
+            raise exceptions.DecimalFactorialError("לא ניתן לעשות עצרת למספר לא שלם")
         while operand != 1:
             answer *= operand
             operand -= 1

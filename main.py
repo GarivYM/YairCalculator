@@ -1,3 +1,4 @@
+import exceptions
 from exeption_catcher import catch_errors
 from operations import calc_term
 UNARY = 0
@@ -150,15 +151,15 @@ def calc_expression(expression : str,operators : tuple[dict[str,tuple[int,str]],
                 unary_tag = ''
             except OverflowError:
                 raise OverflowError("תוצאה גדולה מידי")
-
-
+    if len(stack) > 1:
+        raise exceptions.OperatorsOrderError(f"סדר אופרטורים שאינו יוצר ביטוי חוקי.")
     return stack[0]
 if __name__ == '__main__':
     binary_operators = {'+' : 1 , '-' : 1 , '*' : 2 , '/' : 2, '^' : 4, '%' : 4, '$' : 5, '&' : 5, '@' : 5}
     unary_operators = { '-' : (3,"left"), 'u-' : (3,"left"), '!' : (6,"right"), '~' : (6,"left"), '#' : (6,"right") , 's-' : (7,"left")}
     while True:
         expression = input("Enter expression: ")
-        if expression == '':
+        if expression.strip() == '':
             continue
         else:
             try:
