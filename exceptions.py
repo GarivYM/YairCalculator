@@ -26,3 +26,5 @@ class OperatorsOrderError(ExpressionSyntaxError):
     pass
 class SpaceError(ExpressionSyntaxError):
     pass
+class CountDigitNegativeError(CalculationError):
+    pass

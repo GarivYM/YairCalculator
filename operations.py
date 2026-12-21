@@ -90,16 +90,14 @@ def calc_term(stack : list[int | float], operator : str):
 
     elif operator == '#':
         answer = 0
-        operand_sign = 1
         operand = stack.pop()
         if operand < 0:
-            operand *= -1
-            operand_sign = -1
+            raise exceptions.CountDigitNegativeError("לא ניתן השתמש באופרטור # על מספר שלילי")
         operand = int(str(operand).replace('.',''))
         while operand != 0:
             answer += operand % 10
             operand //= 10
-        answer = round(answer * operand_sign,10)
+        answer = round(answer,10)
         stack.append(answer)
         return answer
 
