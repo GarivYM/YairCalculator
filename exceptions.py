@@ -22,3 +22,7 @@ class UnFamiliarParenthesesError(ExpressionSyntaxError):
     pass
 class UndefinedExpressionError(CalculationError):
     pass
+class OperatorsOrderError(ExpressionSyntaxError):
+    pass
+class SpaceError(ExpressionSyntaxError):
+    pass

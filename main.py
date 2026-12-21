@@ -5,18 +5,18 @@ BINARY = 1
 PLACEMENT = 1
 PRIORITY = 0
 def clear_unary_binary_confusion(expression : str,operators : tuple[dict[str,tuple[int,str]],dict[str,int]]):
-    new_expression = ""
+    new_expression = []
     for i in range(len(expression)):
         if expression[i] in operators[UNARY] and expression[i] in operators[BINARY]:
-            if i == 0 or expression[i-1] == '(' or (len(new_expression) >= 2 and new_expression[-2] == 'u'):
-                new_expression += f"u{expression[i]}"
+            if i == 0 or expression[i-1] == '(' or (len(new_expression) >= 2 and 'u' in new_expression[-1]):
+                new_expression.append(f"u{expression[i]}")
             elif expression[i-1] in operators[BINARY] or \
                     (expression[i-1] in operators[UNARY] and operators[UNARY][expression[i-1]][PLACEMENT] == "left"):
-                new_expression += f"s{expression[i]}"
+                new_expression.append(f"s{expression[i]}")
             else:
-                new_expression += expression[i]
+                new_expression.append(expression[i])
         else:
-            new_expression += expression[i]
+            new_expression.append(expression[i])
     return new_expression
 
 
@@ -116,10 +116,10 @@ def infix_to_postfix(expression : str,operators : tuple[dict[str,tuple[int,str]]
 
     return ''.join(res)
 def calc_expression(expression : str,operators : tuple[dict[str,tuple[int,str]],dict[str,int]]):
-    expression = "".join(expression.split()) #clean white characters
     catch_errors(expression, operators,clear_unary_binary_confusion)
+    expression = "".join(expression.split())  # clean white characters
     expression = differentiate_numbers_by_comma(expression)
-    expression = clear_unary_binary_confusion(expression, operators)
+    expression = "".join(clear_unary_binary_confusion(expression, operators))
     postfix_expression = infix_to_postfix(expression, operators)
     number = 0
     unary_tag = ''
