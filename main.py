@@ -1,20 +1,25 @@
 import exceptions
 from exeption_catcher import catch_errors
 from operations import calc_term
+
 UNARY = 0
 BINARY = 1
 PLACEMENT = 1
 PRIORITY = 0
-binary_operators = {'+' : 1 , '-' : 1 , '*' : 2 , '/' : 2, '^' : 4, '%' : 4, '$' : 5, '&' : 5, '@' : 5}
-unary_operators = { '-' : (3,"left"), 'u-' : (3,"left"), '!' : (6,"right"), '~' : (6,"left"), '#' : (6,"right") , 's-' : (7,"left")}
-def clear_unary_binary_confusion(expression : str,operators : tuple[dict[str,tuple[int,str]],dict[str,int]]):
+binary_operators = {'+': 1, '-': 1, '*': 2, '/': 2, '^': 4, '%': 4, '$': 5, '&': 5, '@': 5}
+unary_operators = {'-': (3, "left"), 'u-': (3, "left"), '!': (6, "right"), '~': (6, "left"), '#': (6, "right"),
+                   's-': (7, "left")}
+
+
+def clear_unary_binary_confusion(expression: str, operators: tuple[dict[str, tuple[int, str]], dict[str, int]]):
     new_expression = []
     for i in range(len(expression)):
         if expression[i] in operators[UNARY] and expression[i] in operators[BINARY]:
-            if i == 0 or expression[i-1] == '(' or (len(new_expression) >= 2 and 'u' in new_expression[-1]):
+            if i == 0 or expression[i - 1] == '(' or (len(new_expression) >= 2 and 'u' in new_expression[-1]):
                 new_expression.append(f"u{expression[i]}")
-            elif expression[i-1] in operators[BINARY] or \
-                    (expression[i-1] in operators[UNARY] and operators[UNARY][expression[i-1]][PLACEMENT] == "left"):
+            elif expression[i - 1] in operators[BINARY] or \
+                    (expression[i - 1] in operators[UNARY] and operators[UNARY][expression[i - 1]][
+                        PLACEMENT] == "left"):
                 new_expression.append(f"s{expression[i]}")
             else:
                 new_expression.append(expression[i])
@@ -23,16 +28,16 @@ def clear_unary_binary_confusion(expression : str,operators : tuple[dict[str,tup
     return new_expression
 
 
-
-
-def get_priority(operators : tuple[dict[str,tuple[int,str]],dict[str,int]], operator : str):
+def get_priority(operators: tuple[dict[str, tuple[int, str]], dict[str, int]], operator: str):
     if operator in operators[BINARY]:
         return operators[BINARY][operator]
     elif operator in operators[UNARY]:
         return operators[UNARY][operator][PRIORITY]
     else:
         return -1
-def differentiate_numbers_by_comma(expression : str):
+
+
+def differentiate_numbers_by_comma(expression: str):
     was_number = False
     temp = []
     for character in expression:
@@ -53,7 +58,8 @@ def differentiate_numbers_by_comma(expression : str):
 
     return "".join(temp)
 
-def infix_to_postfix(expression : str,operators : tuple[dict[str,tuple[int,str]],dict[str,int]]):
+
+def infix_to_postfix(expression: str, operators: tuple[dict[str, tuple[int, str]], dict[str, int]]):
     st = []
     res = []
     is_unary = ''
@@ -80,7 +86,7 @@ def infix_to_postfix(expression : str,operators : tuple[dict[str,tuple[int,str]]
         # If operand, add to result
         if character.isdigit() or character == ".":
             res.append(character)
-        #devisor between numbers
+        # devisor between numbers
         elif character == ',':
             res.append(character)
 
@@ -96,21 +102,24 @@ def infix_to_postfix(expression : str,operators : tuple[dict[str,tuple[int,str]]
 
         # If operator that could only have one interpretation
         else:
-            #BINARY
+            # BINARY
             if character in operators[BINARY]:
                 while st and st[-1] != '(' and \
-                        (get_priority(operators, st[-1]) >= operators[BINARY][character]): #switch >= into = only if operator is ^ for accurate power towers
+                        (get_priority(operators, st[-1]) >= operators[BINARY][
+                            character]):  # switch >= into = only if operator is ^ for accurate power towers
                     res.append(st.pop())
                 st.append(character)
-            #UNARY
+            # UNARY
             else:
                 if operators[UNARY][character][PLACEMENT] == "left":
-                    while st and st[-1] != '(' and (get_priority(operators,st[-1]) > get_priority(operators,character)):
+                    while st and st[-1] != '(' and (
+                            get_priority(operators, st[-1]) > get_priority(operators, character)):
                         res.append(st.pop())
                     st.append(character)
 
                 else:
-                    while st and st[-1] != '(' and (get_priority(operators,st[-1]) >= get_priority(operators,character)):
+                    while st and st[-1] != '(' and (
+                            get_priority(operators, st[-1]) >= get_priority(operators, character)):
                         res.append(st.pop())
                     st.append(character)
     # Pop remaining operators
@@ -118,8 +127,10 @@ def infix_to_postfix(expression : str,operators : tuple[dict[str,tuple[int,str]]
         res.append(st.pop())
 
     return ''.join(res)
-def calc_expression(expression : str,operators : tuple[dict[str,tuple[int,str]],dict[str,int]]):
-    catch_errors(expression, operators,clear_unary_binary_confusion)
+
+
+def calc_expression(expression: str, operators: tuple[dict[str, tuple[int, str]], dict[str, int]]):
+    catch_errors(expression, operators, clear_unary_binary_confusion)
     expression = "".join(expression.split())  # clean white characters
     expression = differentiate_numbers_by_comma(expression)
     expression = "".join(clear_unary_binary_confusion(expression, operators))
@@ -136,7 +147,7 @@ def calc_expression(expression : str,operators : tuple[dict[str,tuple[int,str]],
         elif character.isdigit() and decimal_flag == True:
             number = str(number)
             if "." not in number:
-                number+= "."
+                number += "."
             number = number + character
             number = float(number)
         elif character == ',':
@@ -156,6 +167,8 @@ def calc_expression(expression : str,operators : tuple[dict[str,tuple[int,str]],
     if len(stack) > 1:
         raise exceptions.OperatorsOrderError(f"סדר אופרטורים שאינו יוצר ביטוי חוקי.")
     return stack[0]
+
+
 if __name__ == '__main__':
 
     while True:
@@ -164,9 +177,8 @@ if __name__ == '__main__':
             continue
         else:
             try:
-                ans = calc_expression(expression,(unary_operators,binary_operators))
+                ans = calc_expression(expression, (unary_operators, binary_operators))
             except Exception as e:
                 print(e)
                 continue
             print(ans)
-

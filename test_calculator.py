@@ -1,7 +1,9 @@
 import pytest
 from main import calc_expression, binary_operators, unary_operators
-def evaluate(expr : str):
-    return calc_expression(expr,(unary_operators,binary_operators))
+
+
+def evaluate(expr: str):
+    return calc_expression(expr, (unary_operators, binary_operators))
 
 
 @pytest.mark.parametrize("invalid_expr", [
@@ -17,6 +19,7 @@ def evaluate(expr : str):
 def test_invalid_inputs(invalid_expr):
     with pytest.raises(Exception):
         evaluate(invalid_expr)
+
 
 @pytest.mark.parametrize("expr, expected", [
     ("4 + 5", 9),
@@ -37,6 +40,7 @@ def test_invalid_inputs(invalid_expr):
 ])
 def test_simple_expressions(expr, expected):
     assert evaluate(expr) == pytest.approx(expected)
+
 
 @pytest.mark.parametrize("expr, expected", [
     ("((5!# @ 12) ^ 2 - (99## $ 14 & 8)) * --2 + ~(15#) / (3! - 4)", 93.5),
@@ -63,6 +67,7 @@ def test_simple_expressions(expr, expected):
 def test_complex_expressions(expr, expected):
     assert len(expr) >= 20
     assert evaluate(expr) == pytest.approx(expected)
+
 
 @pytest.mark.parametrize("expr, expected", [
     ("20 / 4 * 2", 10),
