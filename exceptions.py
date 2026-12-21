@@ -1,10 +1,24 @@
 # exceptions.py
-class ValidationError(Exception):
-    """Base class for all age-related rules."""
+class CalculationError(Exception):
+    """Base class for all expression-related rules."""
+class ExpressionSyntaxError(Exception):
+    """Base class for all expression-related rules."""
     pass
-class TildaError(ValidationError):
+class TildaError(ExpressionSyntaxError):
     pass
-class UnFamiliarError(ValidationError):
+class UnFamiliarError(ExpressionSyntaxError):
     pass
-class NotUnaryError(ValidationError):
+class NotUnaryError(ExpressionSyntaxError):
+    pass
+class NotValidUnaryError(ExpressionSyntaxError):
+    pass
+class NegativeFactorialError(CalculationError):
+    pass
+class EmptyParenthesesError(ExpressionSyntaxError):
+    pass
+class LonelyParenthesesError(ExpressionSyntaxError):
+    pass
+class UnFamiliarParenthesesError(ExpressionSyntaxError):
+    pass
+class UndefinedExpressionError(CalculationError):
     pass

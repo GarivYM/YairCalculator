@@ -1,3 +1,4 @@
+from exeption_catcher import catch_errors
 from operations import calc_term
 UNARY = 0
 BINARY = 1
@@ -53,8 +54,6 @@ def infix_to_postfix(expression : str,operators : tuple[dict[str,tuple[int,str]]
     st = []
     res = []
     is_unary = ''
-    expression = differentiate_numbers_by_comma(expression)
-    expression = clear_unary_binary_confusion(expression,operators)
     for character in expression:
 
         if character == 'u' or character == 's':
@@ -116,12 +115,17 @@ def infix_to_postfix(expression : str,operators : tuple[dict[str,tuple[int,str]]
         res.append(st.pop())
 
     return ''.join(res)
-def calc_postfix(prefix_expression : str):
+def calc_expression(expression : str,operators : tuple[dict[str,tuple[int,str]],dict[str,int]]):
+    expression = "".join(expression.split()) #clean white characters
+    catch_errors(expression, operators,clear_unary_binary_confusion)
+    expression = differentiate_numbers_by_comma(expression)
+    expression = clear_unary_binary_confusion(expression, operators)
+    postfix_expression = infix_to_postfix(expression, operators)
     number = 0
     unary_tag = ''
     stack = []
     decimal_flag = False
-    for character in prefix_expression:
+    for character in postfix_expression:
         if character.isdigit() and decimal_flag == False:
             number = number * 10 + int(character)
         elif character == ".":
@@ -141,8 +145,11 @@ def calc_postfix(prefix_expression : str):
             decimal_flag = False
             continue
         else:
-            calc_term(stack, f"{unary_tag}{character}")
-            unary_tag = ''
+            try:
+                calc_term(stack, f"{unary_tag}{character}")
+                unary_tag = ''
+            except OverflowError:
+                raise OverflowError("תוצאה גדולה מידי")
 
 
     return stack[0]
@@ -152,9 +159,12 @@ if __name__ == '__main__':
     while True:
         expression = input("Enter expression: ")
         if expression == '':
-            break
+            continue
         else:
-            print(infix_to_postfix(expression,(unary_operators,binary_operators)))
-            print(calc_postfix(infix_to_postfix(expression,(unary_operators,binary_operators))))
-
+            try:
+                ans = calc_expression(expression,(unary_operators,binary_operators))
+            except Exception as e:
+                print(e)
+                continue
+            print(ans)
 
