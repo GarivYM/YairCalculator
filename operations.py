@@ -6,21 +6,21 @@ def calc_term(stack: list[int | float], operator: str):
     if operator == '+':
         right_operand = stack.pop()
         left_operand = stack.pop()
-        answer = round(left_operand + right_operand, 10)
+        answer = left_operand + right_operand
         stack.append(answer)
         return answer
 
     elif operator == '-':
         right_operand = stack.pop()
         left_operand = stack.pop()
-        answer = round(left_operand - right_operand, 10)
+        answer = left_operand - right_operand
         stack.append(answer)
         return answer
 
     elif operator == '*':
         right_operand = stack.pop()
         left_operand = stack.pop()
-        answer = round(left_operand * right_operand, 10)
+        answer = left_operand * right_operand
         stack.append(answer)
         return answer
 
@@ -29,7 +29,7 @@ def calc_term(stack: list[int | float], operator: str):
         left_operand = stack.pop()
         if right_operand == 0:
             raise ZeroDivisionError("חלוקה ב-0")
-        answer = round(left_operand / right_operand, 10)
+        answer = left_operand / right_operand
         stack.append(answer)
         return answer
 
@@ -47,7 +47,7 @@ def calc_term(stack: list[int | float], operator: str):
             raise ZeroDivisionError("לעלות אפס במספר שלילי זה כמו חלוקה ב-0")
         if left_operand < 0 and right_operand % 1 != 0:
             raise exceptions.UndefinedExpressionError("מספר שלילי לא ניתן לעלות בחזקה לא שלמה")
-        answer = round(left_operand ** right_operand, 10)
+        answer = left_operand ** right_operand
         stack.append(answer)
         return answer
 
@@ -56,28 +56,28 @@ def calc_term(stack: list[int | float], operator: str):
         left_operand = stack.pop()
         if right_operand == 0:
             raise ZeroDivisionError("מודולו של אפס")
-        answer = round(left_operand % right_operand, 10)
+        answer = left_operand % right_operand
         stack.append(answer)
         return answer
 
     elif operator == '$':
         right_operand = stack.pop()
         left_operand = stack.pop()
-        answer = round(max(left_operand, right_operand), 10)
+        answer = max(left_operand, right_operand)
         stack.append(answer)
         return answer
 
     elif operator == '&':
         right_operand = stack.pop()
         left_operand = stack.pop()
-        answer = round(min(left_operand, right_operand), 10)
+        answer = min(left_operand, right_operand)
         stack.append(answer)
         return answer
 
     elif operator == '@':
         right_operand = stack.pop()
         left_operand = stack.pop()
-        answer = round((left_operand + right_operand) / 2, 10)
+        answer = (left_operand + right_operand) / 2
         stack.append(answer)
         return answer
 
@@ -95,7 +95,6 @@ def calc_term(stack: list[int | float], operator: str):
         while operand != 1:
             answer *= operand
             operand -= 1
-        answer = round(answer, 10)
         stack.append(answer)
         return answer
 
@@ -108,13 +107,12 @@ def calc_term(stack: list[int | float], operator: str):
         while operand != 0:
             answer += operand % 10
             operand //= 10
-        answer = round(answer, 10)
         stack.append(answer)
         return answer
 
     elif operator == 'u-' or operator == 's-' or operator == '~':
         operand = stack.pop()
-        answer = round(operand * -1, 10)
+        answer = operand * -1
         stack.append(answer)
         return answer
     else:
